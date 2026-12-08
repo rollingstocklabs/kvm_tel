@@ -6,8 +6,8 @@ jobs:
   exporter:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.24.x'
           cache-dependency-path: exporter/go.sum
@@ -24,7 +24,7 @@ jobs:
   module:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           docker run --rm -v "$PWD:/work" -w /work almalinux:10 bash -c '
             dnf install -y gcc make python3 kernel-devel
@@ -35,7 +35,7 @@ jobs:
   debian-module:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           docker run --rm -v "$PWD:/work" -w /work debian:13 bash -c '
             set -e
