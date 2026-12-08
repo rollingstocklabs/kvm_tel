@@ -1,0 +1,24 @@
+[Unit]
+Description=KVM telemetry exporter (proc-only baseline)
+After=systemd-modules-load.service
+
+[Service]
+DynamicUser=yes
+# If the module is loaded with proc_mode=0440 proc_gid=<kvm_tel group>, grant
+# that group here: SupplementaryGroups=kvm_tel (see docs/build.md).
+ExecStart=/usr/local/bin/kvm_tel-exporter --debugfs.enabled=false
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

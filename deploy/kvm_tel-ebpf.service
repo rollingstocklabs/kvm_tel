@@ -1,0 +1,32 @@
+[Unit]
+Description=KVM telemetry eBPF exit category collector
+After=systemd-modules-load.service
+
+[Service]
+ExecStart=/usr/local/bin/kvm_tel-ebpf
+Restart=on-failure
+RestartSec=5
+# Root owns the 0700 tracefs directory holding the kvm_exit format, so the
+# process keeps uid 0 but only the capabilities needed to load and attach a
+# tracing program. Kernels before 5.8 lack CAP_BPF/CAP_PERFMON and would need
+# CAP_SYS_ADMIN; CAP_SYS_RESOURCE covers memlock limits before 5.11.
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON CAP_SYS_RESOURCE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

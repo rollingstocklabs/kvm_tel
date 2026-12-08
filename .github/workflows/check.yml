@@ -1,0 +1,48 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  exporter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache-dependency-path: exporter/go.sum
+      - run: make -C module test
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - run: go test -race ./... && go vet ./... && test -z "$(gofmt -l .)"
+        working-directory: exporter
+      # Compile-only: hosted runners do not run KVM guests. Catches harness
+      # drift such as a stats descriptor change before it reaches a lab VM.
+      - run: |
+          cc -O2 -Wall -Wextra -Werror tests/kvm-smoke.c -o /tmp/kvm-smoke
+          cc -O2 -Wall -Wextra -Werror tests/kvm-msr-smoke.c -o /tmp/kvm-msr-smoke
+          sh -n scripts/lab-run.sh
+  module:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run --rm -v "$PWD:/work" -w /work almalinux:10 bash -c '
+            dnf install -y gcc make python3 kernel-devel
+            KDIR=$(find /usr/src/kernels -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+            test -n "$KDIR"
+            make -C module KDIR="$KDIR"
+          '
+  debian-module:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run --rm -v "$PWD:/work" -w /work debian:13 bash -c '
+            set -e
+            apt-get update
+            apt-get install -y --no-install-recommends build-essential python3 linux-headers-amd64 linux-source-6.12
+            tar -xOf /usr/src/linux-source-6.12.tar.xz linux-source-6.12/arch/x86/kvm/trace.h >/tmp/kvm-trace.h
+            KDIR=$(find /usr/src -maxdepth 1 -type d -name "linux-headers-*-amd64" | sort -V | tail -1)
+            test -n "$KDIR"
+            make -C module KDIR="$KDIR" EXTENDED=1 KVM_TRACE_HEADER=/tmp/kvm-trace.h
+          '

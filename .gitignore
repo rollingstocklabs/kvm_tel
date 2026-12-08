@@ -1,0 +1,14 @@
+/source-rpm/
+/*-build/
+*.o
+*.ko
+/module/*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order
+/module/kvm_trace_declarations.h
+/exporter/kvm_tel-exporter
+__pycache__/
+
+/module/build-manifest.json
