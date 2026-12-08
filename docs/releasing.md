@@ -30,7 +30,10 @@ the module. Optional collectors report nesting, memory and MPTCP context. A
 separate eBPF companion groups KVM exits into bounded categories.
 
 Local module configuration tests, exporter race tests, vet, Python script tests,
-and C smoke-program compilation passed. Disposable-VM runtime evidence is
+and C smoke-program compilation passed. The first
+[hosted GitHub Actions run](https://github.com/rollingstocklabs/kvm_tel/actions/runs/48154909232)
+also passed its exporter, Alma module, and Debian extended module jobs.
+Disposable-VM runtime evidence is
 limited to the kernels in [test evidence](test-evidence.md). The eBPF companion
 and optional shadow-page role probe lack positive runtime validation. Module
 binaries must be built for the exact target kernel; no universal `.ko` is supplied.

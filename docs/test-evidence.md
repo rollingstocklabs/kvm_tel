@@ -65,3 +65,8 @@ For the final `github.com/rollingstocklabs/kvm_tel/exporter` module path,
 `go list -m`, `go test -race ./...`, and `go vet ./...` passed locally. The ten
 module and six Python script tests and both C smoke builds also passed. These
 checks do not establish a hosted CI or new kernel/BPF runtime result.
+
+GitHub Actions [run 48154909232](https://github.com/rollingstocklabs/kvm_tel/actions/runs/48154909232)
+passed on the clean public import (`f11a046`): exporter tests, race detector,
+vet, C smoke builds, Alma baseline module build, and Debian extended module
+build. Hosted CI did not load the module, attach eBPF, or run a guest.
